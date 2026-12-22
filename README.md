@@ -214,4 +214,21 @@ numpy
 
 ---
 
+## Evaluation
+
+The repo ships with an eval suite under `evals/` (RAGAS answer quality +
+retrieval ranking metrics), a regression gate and a GitHub Actions workflow.
+
+```bash
+pip install -r requirements-evals.txt
+python -m evals.run_evals               # full run (needs DB + GROQ_API_KEY)
+python -m evals.run_evals --skip-ragas  # retrieval metrics only
+```
+
+A run fails when a metric drops by more than the configured tolerance against
+`evals/baseline.json` or falls below its floor. See [`evals/README.md`](evals/README.md)
+for the metric list and how to refresh the baseline.
+
+---
+
 > Built by [Aditya Kumar](https://github.com/Aditya-k63) as part of an ML portfolio project.

@@ -1,0 +1,21 @@
+[
+  {
+    "source": "python_basics.txt",
+    "chunks": [
+      "A list comprehension builds a list in a single expression: [x * x for x in range(10)] returns the squares of 0 through 9. The expression before `for` is applied to every item, and an optional `if` clause filters items: [x for x in range(10) if x % 2 == 0] keeps only even numbers.",
+      "A for loop iterates over any iterable, one item at a time: `for item in items:` runs the body once per item. Use `break` to exit the loop early and `continue` to skip the rest of the body for the current item and move to the next iteration.",
+      "A generator expression looks like a list comprehension with parentheses, (x * x for x in range(10)), but it yields items lazily instead of building the whole list in memory. It is a good choice for large or infinite sequences.",
+      "A decorator is a function that takes another function and returns a replacement for it, applied with the @decorator syntax above the definition. It is commonly used for logging, caching and access checks without changing the wrapped function's body.",
+      "enumerate(items) yields (index, item) pairs, which is clearer than maintaining a counter by hand. zip(a, b) pairs items from two iterables and stops at the shorter one."
+    ]
+  },
+  {
+    "source": "pgvector_notes.txt",
+    "chunks": [
+      "pgvector adds a vector column type to PostgreSQL. Store embeddings directly in a table, for example embedding VECTOR(384), and query them with distance operators.",
+      "The <=> operator computes cosine distance (1 - cosine similarity), <-> computes Euclidean distance and <#> computes negative inner product. For normalized sentence embeddings, <=> is the usual choice: ORDER BY embedding <=> %s::vector LIMIT 5 returns the nearest neighbours.",
+      "HNSW is an approximate nearest-neighbour index: CREATE INDEX ON document_sections USING hnsw (embedding vector_cosine_ops); It trades a small amount of recall for much faster queries at scale. IVFFlat is an alternative that needs training data before it is built.",
+      "On Windows, install pgvector by copying vector.dll into PostgreSQL's lib directory and vector.control plus the SQL files into share/extension, then run CREATE EXTENSION vector; in the database."
+    ]
+  }
+]

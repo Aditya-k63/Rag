@@ -1,0 +1,88 @@
+name: Evals
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    name: Offline eval tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install eval dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-evals.txt
+      - name: Run offline tests
+        run: python -m pytest tests -v
+
+  ragas-gate:
+    name: RAGAS eval gate
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      API_KEY: test-key
+      DB_NAME: rag
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: localhost
+      DB_PORT: "5432"
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: rag
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rag"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install eval dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-evals.txt
+      - name: Check for the judge API key
+        id: judge
+        run: |
+          if [ -n "$GROQ_API_KEY" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GROQ_API_KEY is not configured - skipping the RAGAS gate."
+          fi
+      - name: Run evals and the regression gate
+        if: steps.judge.outputs.run == 'true'
+        run: python -m evals.run_evals --out evals/results.json
+      - name: Upload the eval report
+        if: always() && steps.judge.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results.json
+          retention-days: 30

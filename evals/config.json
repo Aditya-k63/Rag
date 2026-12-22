@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "thresholds": {
+    "faithfulness": 0.6,
+    "answer_relevance": 0.5,
+    "context_precision": 0.5,
+    "context_recall": 0.5,
+    "factual_correctness": 0.4,
+    "overall_score": 0.5,
+    "hit_rate": 0.7,
+    "mrr": 0.5
+  },
+  "regression_tolerance": 0.05,
+  "fail_on_nan": false,
+  "weights": {
+    "faithfulness": 0.35,
+    "answer_relevance": 0.25,
+    "context_precision": 0.2,
+    "context_recall": 0.2
+  },
+  "settings": {
+    "top_k": 5,
+    "judge_model": "llama-3.3-70b-versatile"
+  }
+}
