@@ -35,6 +35,10 @@ python -m evals.run_evals --update-baseline  # accept the current run as baselin
 Exit code `0` means the gate passed, `1` means a metric regressed or fell below
 its floor. The full report is written to `evals/results.json` (gitignored).
 
+Model names are configurable because Groq retires them: `GROQ_MODEL` for answer
+generation (default `openai/gpt-oss-20b`) and `EVAL_JUDGE_MODEL` for the RAGAS
+judge (default `openai/gpt-oss-120b`).
+
 ## The gate
 
 `evals/gate.py` compares a candidate run against `evals/baseline.json`:

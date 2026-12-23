@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_JUDGE_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_JUDGE_MODEL = "openai/gpt-oss-120b"
 DEFAULT_EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 
 # RAGAS metric/column name -> canonical name used in this project's reports.
