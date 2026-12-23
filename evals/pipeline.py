@@ -145,16 +145,26 @@ def _source_for(content: str, mapping: dict[str, str]) -> str:
     return "unknown"
 
 
+def _normalize(question: str, chunks: list) -> dict:
+    mapping = content_source_map()
+    contexts = [content for content, _score in chunks]
+    return {
+        "question": question,
+        "contexts": contexts,
+        "sources": [_source_for(content, mapping) for content in contexts],
+    }
+
+
+def retrieve(question: str, top_k: int = 5) -> dict:
+    """Retrieve chunks for one question without calling the LLM."""
+    return _normalize(question, get_app().retrieve_chunks(question, top_k=top_k))
+
+
 def run_question(question: str, top_k: int = 5) -> dict:
     """Retrieve and answer one question with the real pipeline."""
     app = get_app()
     chunks = app.retrieve_chunks(question, top_k=top_k)
     answer = app.generate_answer(question, chunks)
-    mapping = content_source_map()
-    contexts = [content for content, _score in chunks]
-    return {
-        "question": question,
-        "answer": answer,
-        "contexts": contexts,
-        "sources": [_source_for(content, mapping) for content in contexts],
-    }
+    result = _normalize(question, chunks)
+    result["answer"] = answer
+    return result

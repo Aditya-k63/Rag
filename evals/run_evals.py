@@ -77,7 +77,11 @@ def run(args: argparse.Namespace) -> tuple[dict, dict]:
 
     rows: list[dict] = []
     for item in dataset:
-        result = pipeline.run_question(item["question"], top_k=top_k)
+        if args.skip_generation:
+            result = pipeline.retrieve(item["question"], top_k=top_k)
+            result["answer"] = ""
+        else:
+            result = pipeline.run_question(item["question"], top_k=top_k)
         row = {**item, **result}
         if item.get("expected_sources"):
             row["retrieval"] = retrieval_metrics.score_question(
@@ -101,7 +105,7 @@ def run(args: argparse.Namespace) -> tuple[dict, dict]:
         )
 
     ragas_scores: dict[str, float] = {}
-    if not args.skip_ragas:
+    if not args.skip_ragas and not args.skip_generation:
         samples = [
             ragas_metrics.Sample(
                 question=row["question"],
@@ -113,7 +117,9 @@ def run(args: argparse.Namespace) -> tuple[dict, dict]:
             if row.get("answerable", True) and row.get("ground_truth")
         ]
         ragas_scores = ragas_metrics.evaluate_samples(
-            samples, judge_model=settings.get("judge_model")
+            samples,
+            judge_model=settings.get("judge_model"),
+            metric_names=config.get("ragas_metrics"),
         )
         if not ragas_scores:
             print(
@@ -146,6 +152,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--top-k", type=int, default=None)
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--skip-ragas", action="store_true", help="Retrieval metrics only")
+    parser.add_argument(
+        "--skip-generation",
+        action="store_true",
+        help="Retrieval only: no LLM calls at all (implies --skip-ragas)",
+    )
     parser.add_argument("--no-seed", dest="seed", action="store_false", help="Do not seed the fixture KB")
     parser.add_argument("--force-seed", action="store_true", help="Reinsert fixture chunks")
     parser.add_argument("--update-baseline", action="store_true", help="Overwrite the baseline with this run")
