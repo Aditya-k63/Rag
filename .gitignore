@@ -2,3 +2,5 @@
 venv/
 __pycache__/
 *.pkl
+.pytest_cache/
+evals/results.json

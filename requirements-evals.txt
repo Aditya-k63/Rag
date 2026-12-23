@@ -1,0 +1,10 @@
+# Dependencies for the evaluation suite (evals/) and its offline tests.
+# The app itself is installed from requirements.txt.
+-r requirements.txt
+
+# RAGAS-based answer quality metrics (LLM judge + embeddings).
+ragas>=0.4,<0.5
+langchain-groq>=0.1.0
+
+# Offline tests for the gate and the retrieval metrics.
+pytest>=8.0.0

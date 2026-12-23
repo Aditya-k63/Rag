@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "updated_at": null,
+  "git_sha": null,
+  "metrics": {},
+  "notes": "Filled in by `python -m evals.run_evals --update-baseline` after a reviewed run on main."
+}

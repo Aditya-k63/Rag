@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "question": "How do I build a list of squares from 0 to 9 in one line?",
+    "ground_truth": "Use a list comprehension: [x * x for x in range(10)]. The expression before `for` is applied to every item and an optional `if` clause filters items.",
+    "expected_sources": ["python_basics.txt"],
+    "answerable": true
+  },
+  {
+    "id": 2,
+    "question": "What is the difference between a list comprehension and a generator expression?",
+    "ground_truth": "A list comprehension builds the whole list in memory, while a generator expression uses parentheses and yields items lazily, which suits large or infinite sequences.",
+    "expected_sources": ["python_basics.txt"],
+    "answerable": true
+  },
+  {
+    "id": 3,
+    "question": "What does continue do inside a for loop?",
+    "ground_truth": "It skips the rest of the loop body for the current item and moves on to the next iteration, unlike break which exits the loop early.",
+    "expected_sources": ["python_basics.txt"],
+    "answerable": true
+  },
+  {
+    "id": 4,
+    "question": "Which pgvector operator computes cosine distance and when should I use it?",
+    "ground_truth": "The <=> operator computes cosine distance (1 - cosine similarity). It is the usual choice for normalized sentence embeddings, e.g. ORDER BY embedding <=> %s::vector LIMIT 5.",
+    "expected_sources": ["pgvector_notes.txt"],
+    "answerable": true
+  },
+  {
+    "id": 5,
+    "question": "Why use an HNSW index instead of scanning every embedding?",
+    "ground_truth": "HNSW is an approximate nearest-neighbour index that trades a little recall for much faster queries at scale. It is created with CREATE INDEX ... USING hnsw (embedding vector_cosine_ops).",
+    "expected_sources": ["pgvector_notes.txt"],
+    "answerable": true
+  },
+  {
+    "id": 6,
+    "question": "How do I install pgvector on Windows?",
+    "ground_truth": "Copy vector.dll into PostgreSQL's lib directory and vector.control plus the SQL files into share/extension, then run CREATE EXTENSION vector; in the database.",
+    "expected_sources": ["pgvector_notes.txt"],
+    "answerable": true
+  }
+]
