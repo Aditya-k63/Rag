@@ -112,7 +112,7 @@ GROQ_MODEL=openai/gpt-oss-20b        # optional: any model from console.groq.com
 API_KEY=your_chosen_secret_key
 ```
 
-For the eval judge you can also set `EVAL_JUDGE_MODEL` (defaults to `openai/gpt-oss-120b`).
+For the eval judge you can also set `EVAL_JUDGE_MODEL` (defaults to `openai/gpt-oss-20b`).
 
 ### Create the database table
 

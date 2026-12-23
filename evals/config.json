@@ -12,6 +12,12 @@
   },
   "regression_tolerance": 0.05,
   "fail_on_nan": false,
+  "ragas_metrics": [
+    "faithfulness",
+    "answer_relevance",
+    "context_precision",
+    "context_recall"
+  ],
   "weights": {
     "faithfulness": 0.35,
     "answer_relevance": 0.25,

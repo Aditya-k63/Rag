@@ -28,16 +28,29 @@ pip install -r requirements-evals.txt
 # .env needs DB_* and GROQ_API_KEY
 
 python -m evals.run_evals                    # seed KB, run evals, apply the gate
-python -m evals.run_evals --skip-ragas       # retrieval metrics only (no judge)
+python -m evals.run_evals --skip-generation  # retrieval only: zero LLM calls
+python -m evals.run_evals --skip-ragas       # generation + retrieval, no judge
+python -m evals.run_evals --limit 3          # cheaper RAGAS run
 python -m evals.run_evals --update-baseline  # accept the current run as baseline
 ```
 
-Exit code `0` means the gate passed, `1` means a metric regressed or fell below
-its floor. The full report is written to `evals/results.json` (gitignored).
-
 Model names are configurable because Groq retires them: `GROQ_MODEL` for answer
 generation (default `openai/gpt-oss-20b`) and `EVAL_JUDGE_MODEL` for the RAGAS
-judge (default `openai/gpt-oss-120b`).
+judge (default `openai/gpt-oss-20b`).
+
+### Free-tier budget
+
+RAGAS makes roughly 10 judge calls per question, so a full run is expensive.
+On a free plan:
+
+- `--skip-generation` costs nothing (no API calls) - use it while iterating.
+- `--limit 3` plus `ragas_metrics` in `config.json` keeps a judged run small.
+- The judge runs with `max_workers=1` and retries, to stay under rate limits.
+- CI runs the retrieval gate on every push and the RAGAS gate with `--limit 3`.
+
+Exit code `0` means the gate passed, `1` means a metric regressed or fell below
+its floor. Reports are written to `evals/results.json` and
+`evals/results-retrieval.json` (both gitignored).
 
 ## The gate
 
@@ -50,10 +63,11 @@ judge (default `openai/gpt-oss-120b`).
 
 ## CI
 
-`.github/workflows/evals.yml` runs the offline tests on every push/PR. The RAGAS
-gate runs only when `GROQ_API_KEY` is configured as a repository secret, then
-uploads `evals/results.json` as an artifact. Protect `main` with a branch rule
-requiring the `Evals / RAGAS eval gate` check so a failing eval blocks the merge.
+`.github/workflows/evals.yml` runs the offline tests on every push/PR, then the
+retrieval gate (zero API calls). The RAGAS gate runs only when `GROQ_API_KEY` is
+configured as a repository secret, with `--limit 3` to stay inside free-tier
+limits, and uploads the reports as artifacts. Protect `main` with a branch rule
+requiring the eval checks so a failing eval blocks the merge.
 
 To refresh the baseline after an intentional improvement, run
 `python -m evals.run_evals --update-baseline` locally and commit the change in
