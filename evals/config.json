@@ -20,6 +20,6 @@
   },
   "settings": {
     "top_k": 5,
-    "judge_model": "llama-3.3-70b-versatile"
+    "judge_model": null
   }
 }

@@ -86,6 +86,9 @@ groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 MAX_FILE_SIZE = 10 * 1024 * 1024
 CHUNK_SIZE = 600
 CHUNK_OVERLAP = 50
+# Groq retires models regularly; override with GROQ_MODEL in .env if this one
+# is gone (see console.groq.com/docs/models for the current list).
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
 # --- Schemas ---
 class QueryRequest(BaseModel):
@@ -260,7 +263,7 @@ Question: {query}
 
 Answer:"""
     response = groq_client.chat.completions.create(
-        model="llama-3.1-8b-instant",
+        model=GROQ_MODEL,
         messages=[{"role": "user", "content": prompt}],
         temperature=0.2,
         max_tokens=512

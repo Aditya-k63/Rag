@@ -10,6 +10,8 @@ load_dotenv()
 # Initialize models
 embedder = SentenceTransformer('all-MiniLM-L6-v2')
 groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+# Groq retires models regularly; override with GROQ_MODEL in .env if needed.
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
 def get_connection():
     conn = psycopg2.connect(
@@ -57,7 +59,7 @@ Question: {query}
 Answer:"""
 
     response = groq_client.chat.completions.create(
-        model="llama-3.1-8b-instant",
+        model=GROQ_MODEL,
         messages=[{"role": "user", "content": prompt}],
         temperature=0.2,
         max_tokens=512

@@ -108,8 +108,11 @@ DB_PASSWORD=your_password
 DB_HOST=localhost
 DB_PORT=5432
 GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-20b        # optional: any model from console.groq.com/docs/models
 API_KEY=your_chosen_secret_key
 ```
+
+For the eval judge you can also set `EVAL_JUDGE_MODEL` (defaults to `openai/gpt-oss-120b`).
 
 ### Create the database table
 
