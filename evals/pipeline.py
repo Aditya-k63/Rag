@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -40,10 +41,30 @@ def load_kb() -> list[dict]:
     return json.loads(KB_PATH.read_text(encoding="utf-8"))
 
 
+def _raw_connection():
+    """Plain psycopg2 connection, without pgvector type registration.
+
+    The app's pool calls register_vector() on every checkout, which fails
+    until CREATE EXTENSION vector has run at least once, so schema bootstrap
+    must not go through it.
+    """
+    import psycopg2  # noqa: PLC0415 - keep module import light for offline tests
+
+    return psycopg2.connect(
+        dbname=os.getenv("DB_NAME"),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD"),
+        host=os.getenv("DB_HOST"),
+        port=os.getenv("DB_PORT"),
+    )
+
+
 def init_schema() -> None:
     """Create the pgvector extension, table and index if they are missing."""
-    app = get_app()
-    conn = app.get_connection()
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env")
+    conn = _raw_connection()
     try:
         cur = conn.cursor()
         cur.execute("CREATE EXTENSION IF NOT EXISTS vector")
@@ -66,7 +87,7 @@ def init_schema() -> None:
         conn.commit()
         cur.close()
     finally:
-        app.release_connection(conn)
+        conn.close()
 
 
 def seed_kb(force: bool = False) -> int:
